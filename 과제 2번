@@ -1,0 +1,86 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+// 달팽이 배열에 값을 채우는 함수
+void arr_ij(int *sizeRow, int *sizeCol, int **pArr) {
+    int row = *sizeRow;
+    int col = *sizeCol;
+    
+    int num = 1;
+    int top = 0, bottom = row - 1;
+    int left = 0, right = col - 1;
+
+    while (top <= bottom && left <= right) {
+        // 1. 위쪽 행: 왼쪽 -> 오른쪽
+        for (int j = left; j <= right; j++) {
+            pArr[top][j] = num++;
+        }
+        top++;
+
+        // 2. 오른쪽 열: 위쪽 -> 아래쪽
+        for (int i = top; i <= bottom; i++) {
+            pArr[i][right] = num++;
+        }
+        right--;
+
+        // 3. 아래쪽 행: 오른쪽 -> 왼쪽
+        if (top <= bottom) {
+            for (int j = right; j >= left; j--) {
+                pArr[bottom][j] = num++;
+            }
+            bottom--;
+        }
+
+        // 4. 왼쪽 열: 아래쪽 -> 위쪽
+        if (left <= right) {
+            for (int i = bottom; i >= top; i--) {
+                pArr[left][i] = num++;
+            }
+            left++;
+        }
+    }
+}
+
+// 2차원 배열을 출력하는 함수
+void print(int *row, int *col, int **pArr) {
+    for (int i = 0; i < *row; i++) {
+        for (int j = 0; j < *col; j++) {
+            printf("%4d ", pArr[i][j]);
+        }
+        printf("\n");
+    }
+}
+
+int main() {
+    int **arr = NULL;
+    int row, col, sizeRow, sizeCol;
+
+    printf("열의 수를 입력하세요: ");
+    scanf("%d", &sizeCol);
+
+    printf("행의 수를 입력하세요: ");
+    scanf("%d", &sizeRow);
+
+    row = sizeRow;
+    col = sizeCol;
+
+    // 2차원 동적 메모리 할당
+    arr = (int **)malloc(row * sizeof(int *));
+    for (int i = 0; i < row; i++) {
+        arr[i] = (int *)malloc(col * sizeof(int));
+    }
+
+    // 달팽이 배열 채우기 함수 호출
+    arr_ij(&sizeRow, &sizeCol, arr);
+
+    // 출력 함수 호출
+    print(&row, &col, arr);
+
+    // 동적 메모리 해제
+    for (int i = 0; i < row; i++) {
+        free(arr[i]);
+    }
+    free(arr); // 포인터 배열 자체 해제
+
+    return 0;
+}
